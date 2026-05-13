@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="CasaAmor">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#7c2440">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon-180.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+  <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
+  <title>CasaAmor</title>
+  <style>
+    html, body { margin: 0; padding: 0; height: 100%; width: 100%; background: #b24967; overflow: hidden; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif; }
+    #app-frame { width: 100%; height: 100%; border: 0; display: block; background: #b24967; }
+    #splash { position: fixed; inset: 0; background: #b24967; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #f5d8c4; z-index: 10; transition: opacity 0.4s ease; }
+    #splash.fade { opacity: 0; pointer-events: none; }
+    #splash img { width: 140px; height: 140px; border-radius: 50%; box-shadow: 0 6px 18px rgba(0,0,0,0.25); }
+    #splash .tag { margin-top: 18px; font-size: 13px; opacity: 0.85; letter-spacing: 1px; }
+    .err { padding: 24px; font-size: 14px; color: #fff; text-align: center; max-width: 320px; line-height: 1.5; }
+  </style>
+</head>
+<body>
+  <div id="splash">
+    <img src="icon-512.png" alt="CasaAmor">
+    <div class="tag">Cargando…</div>
+  </div>
+
+  <iframe
+    id="app-frame"
+    src="https://script.google.com/macros/s/AKfycbwbD11Mz-tG6YsS2J4J0qyZr8TqQ4NO9kZip-tZ-8tH9AG2_rWSqR55L1UnIzQwzPM/exec"
+    allow="clipboard-write; geolocation"
+    referrerpolicy="no-referrer-when-downgrade"
+  ></iframe>
+
+  <script>
+    // Registrar service worker — requerido para que Chrome muestre "Instalar app"
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('sw.js').catch(err => console.warn('SW:', err));
+      });
+    }
+
+    // Fade out del splash cuando el iframe carga
+    const iframe = document.getElementById('app-frame');
+    const splash = document.getElementById('splash');
+    let listo = false;
+    iframe.addEventListener('load', () => {
+      listo = true;
+      setTimeout(() => splash.classList.add('fade'), 200);
+      setTimeout(() => splash.remove(), 700);
+    });
+
+    // Fallback: si en 12s no cargó, asumir error
+    setTimeout(() => {
+      if (!listo) {
+        splash.innerHTML = '<div class="err">No se pudo cargar la app.<br><br>Verificá la conexión y volvé a abrir.</div>';
+      }
+    }, 12000);
+  </script>
+</body>
+</html>
